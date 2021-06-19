@@ -88,7 +88,7 @@
 }
 ```
 ```
- boolean welfareUnreceiveable = isNewEmployee && isPartTime && isPenalty;
+ boolean welfareUnreceiveable = isNewEmployee || isPartTime || isPenalty;
  void welfareAmount(){
   if(welfareUnreceiveable){
    return 0;
@@ -118,4 +118,4 @@
   }
   send();
 ```
-
+}
