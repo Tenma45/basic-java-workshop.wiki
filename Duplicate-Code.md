@@ -110,7 +110,7 @@
 ```
 ```
  void calculatePrice(){
-  if(isPromotion){
+  if(isFriday){
    total = 0.8 * price; 
   }
   if(isWeekend){
