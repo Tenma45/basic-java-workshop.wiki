@@ -13,61 +13,109 @@
 
 ### วิธีแก้ไข
 
+ปัญหา Duplicate Code มีหลายรูปแบบ ในที่นี้จะยกตัวอย่างพร้อมมีวิธีแก้ไขในแต่ละกรณี
+
 กรณีที่ 1: ถ้าเจอโค้ดที่ซ้ำกันภายในคลาส แก้ด้วย Extract Method โดยเรียกใช้ Method ใหม่นั้นแทน
 
-`
- void printPhone() {
-  System.out.println("name: " + name);
-System.out.println("name: " + name);
-
-  System.out.println("amount: " + getOutstanding());
+```
+ void printSalary() {
+  System.out.println(fname+" "+lname);
+  System.out.println(position);
+  System.out.println(salary);
 }
-`
-`
- void printOwing() {
-  printBanner();
-
-  // Print details.
-  System.out.println("name: " + name);
-  System.out.println("amount: " + getOutstanding());
+ void printContact() {
+  System.out.println(fname+" "+lname);
+  System.out.println(position);
+  System.out.println(phone);
 }
-`
+```
+```
+ void printPersonal() {
+  System.out.println(fname+" "+lname);
+  System.out.println(position);
+}
+ void printSalary() {
+  printPersonal();
+  System.out.println(salary);
+}
+ void printContact() {
+  printPersonal();
+  System.out.println(phone);
+}
+```
 
+กรณีที่ 2: ถ้าเจอโค้ดที่ซ้ำกันในสองคลาส แก้ด้วย Extract Super Class โดย extends คลาสนั้นแทน
 
+```
+ class Admin {
+  ...
+  void printName() {
+  System.out.println(name);
+ }
+}
+ class Manager {
+  ...
+  void printName() {
+  System.out.println(name);
+ }
+}
+```
+```
+ class Employee {
+ ...
+ void printName() {
+  System.out.println(name);
+ }
+}
+ class Admin extends Employee {
+}
+ class Manager extends Employee {
+}
+```
 
+กรณีที่ 3: ถ้าเจอ Condition หลายส่วนที่ให้ผลลัพธ์ซ้ำกัน แก้ด้วย Consolidate Conditional Expression โดย Merge Condition เหล่านั้น และ Extract Method
+```
+ void welfareAmount(){
+  if(isNewEmployee){
+   return 0;
+  }
+  if(isPartTime){
+   return 0;
+  }
+  if(isPenalty){
+   return 0;
+  }
+}
+```
+```
+ boolean welfareUnreceiveable = isNewEmployee && isPartTime && isPenalty;
+ void welfareAmount(){
+  if(welfareUnreceiveable){
+   return 0;
+  }
+}
+```
 
-Reasons for the Problem
-Duplication usually occurs when multiple programmers are working on different parts of the same program at the same time. Since they’re working on different tasks, they may be unaware their colleague has already written similar code that could be repurposed for their own needs.
+กรณีที่ 4: ถ้ามีการเรียกใช้ method เหมือนกันในทุก branch ของ Condition ให้นำ method นั้นมาไว้นอกโดยใช้ Consolidate Duplicate Conditional Fragments
+```
+ void calculatePrice(){
+  if(isPromotion){
+   total = 0.8 * price; 
+   send();
+  }
+  if(isWeekend){
+   total = 0.9 * price;
+   send();
+  }
+```
+```
+ void calculatePrice(){
+  if(isPromotion){
+   total = 0.8 * price; 
+  }
+  if(isWeekend){
+   total = 0.9 * price;
+  }
+  send();
+```
 
-There’s also more subtle duplication, when specific parts of code look different but actually perform the same job. This kind of duplication can be hard to find and fix.
-
-Sometimes duplication is purposeful. When rushing to meet deadlines and the existing code is “almost right” for the job, novice programmers may not be able to resist the temptation of copying and pasting the relevant code. And in some cases, the programmer is simply too lazy to de-clutter.
-
-Treatment
-If the same code is found in two or more methods in the same class: use Extract Method and place calls for the new method in both places.
-
-
-If the same code is found in two subclasses of the same level:
-
-Use Extract Method for both classes, followed by Pull Up Field for the fields used in the method that you’re pulling up.
-
-If the duplicate code is inside a constructor, use Pull Up Constructor Body.
-
-If the duplicate code is similar but not completely identical, use Form Template Method.
-
-If two methods do the same thing but use different algorithms, select the best algorithm and apply Substitute Algorithm.
-
-If duplicate code is found in two different classes:
-
-If the classes aren’t part of a hierarchy, use Extract Superclass in order to create a single superclass for these classes that maintains all the previous functionality.
-
-If it’s difficult or impossible to create a superclass, use Extract Class in one class and use the new component in the other.
-
-If a large number of conditional expressions are present and perform the same code (differing only in their conditions), merge these operators into a single condition using Consolidate Conditional Expression and use Extract Method to place the condition in a separate method with an easy-to-understand name.
-
-If the same code is performed in all branches of a conditional expression: place the identical code outside of the condition tree by using Consolidate Duplicate Conditional Fragments.
-
-Payoff
-Merging duplicate code simplifies the structure of your code and makes it shorter.
-
-Simplification + shortness = code that’s easier to simplify and cheaper to support.
